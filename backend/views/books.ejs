@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        <%= title %>
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Online Library</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" aria-current="page" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="/books">Books</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/books">Books</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"></li>
+                </ol>
+            </nav>
+            <a href="/book/add" class="btn btn-primary">Add</a>
+        </div>
+
+        <!-- Additional: Filter and Search -->
+        <div class="mb-4">
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <% categories.forEach(function(category) { %>
+                            <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>>
+                                <%= category %>
+                            </option>
+                            <% }); %>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <select class="form-select" id="locationFilter">
+                        <option value="">All Locations</option>
+                        <% locations.forEach(function(location) { %>
+                            <option value="<%= location %>" <%= filters.location === location ? 'selected' : '' %>>
+                                <%= location %>
+                            </option>
+                            <% }); %>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search books..." 
+                               value="<%= filters.search %>">
+                        <button class="btn btn-outline-secondary" id="searchButton">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- book list -->
+        <div class="row" id="booksContainer">
+            <% if (books && books.length> 0) { %>
+                <% books.forEach(function(book) { %>
+                    <div class="col-sm-12 col-md-4 col-lg-4 mb-4 book-item" data-category="<%= book.category || '' %>"
+                        data-location="<%= book.location || '' %>">
+                        <div class="card h-100">
+                            <a href="/book/detail/<%= book._id %>">
+                                <img src="<%= book.coverImage || 'https://picsum.photos/id/' + (1000 + Math.floor(Math.random() * 100)) + '/300/400' %>"
+                                    class="card-img-top h-64 object-fit-cover cursor-pointer" alt="<%= book.title %>">
+                            </a>
+                            <div class="card-body">
+                                <h5 class="card-title truncate">
+                                    <%= book.title %>
+                                </h5>
+                                <p class="card-text mb-3">
+                                    <%= book.description || 'No description available' %>
+                                </p>
+                                <p class="card-text text-sm text-muted mb-2"><strong>Last Update:</strong>
+                                    <%= book.updatedAt ? new Date(book.updatedAt).toLocaleDateString() : 'Unknown' %>
+                                </p>
+                                <div class="d-flex justify-content-end">
+                                    <a href="/book/edit/<%= book._id %>" class="btn btn-sm btn-secondary">Edit</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <% }); %>
+                        <% } else { %>
+                            <div class="col-12 text-center py-8">
+                                <p class="text-lg">No books available in the library.</p>
+                                <a href="/book/add" class="btn btn-primary mt-2">Add Your First Book</a>
+                            </div>
+                            <% } %>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination && pagination.totalPages > 1) { %>
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <div class="pagination-info">
+                <small class="text-muted">
+                    Showing <%= ((pagination.page - 1) * pagination.perPage + 1) %> to 
+                    <%= Math.min(pagination.page * pagination.perPage, pagination.total) %> of 
+                    <%= pagination.total %> books
+                </small>
+            </div>
+            
+            <nav aria-label="Books pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <%
+                    // Helper function to build query string
+                    function buildPageUrl(pageNum) {
+                      const params = new URLSearchParams();
+                      params.append('page', pageNum);
+                      params.append('perPage', pagination.perPage);
+                      if (filters.search) params.append('search', filters.search);
+                      if (filters.category) params.append('category', filters.category);
+                      if (filters.location) params.append('location', filters.location);
+                      return '/books?' + params.toString();
+                    }
+                    %>
+                    
+                    <!-- Previous button -->
+                    <% if (pagination.hasPrevPage) { %>
+                        <li class="page-item">
+                            <a class="page-link" href="<%= buildPageUrl(pagination.page - 1) %>">
+                                Previous
+                            </a>
+                        </li>
+                    <% } else { %>
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                    <% } %>
+                    
+                    <!-- Page numbers -->
+                    <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+                        <% if (i === pagination.page) { %>
+                            <li class="page-item active">
+                                <span class="page-link"><%= i %></span>
+                            </li>
+                        <% } else { %>
+                            <li class="page-item">
+                                <a class="page-link" href="<%= buildPageUrl(i) %>">
+                                    <%= i %>
+                                </a>
+                            </li>
+                        <% } %>
+                    <% } %>
+                    
+                    <!-- Next button -->
+                    <% if (pagination.hasNextPage) { %>
+                        <li class="page-item">
+                            <a class="page-link" href="<%= buildPageUrl(pagination.page + 1) %>">
+                                Next
+                            </a>
+                        </li>
+                    <% } else { %>
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                    <% } %>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+
+    <script>
+        // Additional function: Filter and Search
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const locationFilter = document.getElementById('locationFilter');
+
+
+
+            // Function to reload page with search parameters
+            function applyFiltersAndSearch() {
+                const searchTerm = searchInput.value.trim();
+                const selectedCategory = categoryFilter.value;
+                const selectedLocation = locationFilter.value;
+                
+                // Build query parameters
+                const params = new URLSearchParams();
+                params.append('page', '1'); // Reset to first page when searching
+                params.append('perPage', '<%= pagination ? pagination.perPage : 6 %>');
+                
+                if (searchTerm) params.append('search', searchTerm);
+                if (selectedCategory) params.append('category', selectedCategory);
+                if (selectedLocation) params.append('location', selectedLocation);
+                
+                // Redirect to filtered results
+                window.location.href = '/books?' + params.toString();
+            }
+
+            // All filtering should reset to first page via server
+            searchButton.addEventListener('click', applyFiltersAndSearch);
+            categoryFilter.addEventListener('change', applyFiltersAndSearch);
+            locationFilter.addEventListener('change', applyFiltersAndSearch);
+            
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFiltersAndSearch();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

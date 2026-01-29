@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Online Library</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" aria-current="page" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/books">Books</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/books">Books</a></li>
+                <li class="breadcrumb-item active" aria-current="page"><%= book.title %></li>
+            </ol>
+        </nav>
+
+        <div class="book-detail-container">
+            <div class="row">
+                <!-- cover image -->
+                <div class="col-md-3 col-sm-12">
+                    <div class="cover-container">
+                        <img src="<%= book.coverImage || 'https://picsum.photos/id/1000/300/400' %>" alt="<%= book.title %>" class="book-cover">
+                        <% if (book.isHighlighted) { %>
+                            <span class="highlight-badge">Highlighted</span>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- book info -->
+                <div class="col-md-9 col-sm-12">
+                    <div class="book-info">
+                        <h1 class="display-6 mb-3"><%= book.title %></h1>
+                        <div class="book-info-item">
+                            <span class="book-info-label">Author:</span>
+                            <span><%= book.author || 'Unknown' %></span>
+                        </div>
+                        <div class="book-info-item">
+                            <span class="book-info-label">ISBN:</span>
+                            <span><%= book.isbn || 'N/A' %></span>
+                        </div>
+                        <div class="book-info-item">
+                            <span class="book-info-label">Publisher:</span>
+                            <span><%= book.publisher || 'N/A' %></span>
+                        </div>
+                        <div class="book-info-item">
+                            <span class="book-info-label">Year:</span>
+                            <span><%= book.year || 'N/A' %></span>
+                        </div>
+                        <div class="book-info-item">
+                            <span class="book-info-label">Category:</span>
+                            <span><%= book.category || 'Uncategorized' %></span>
+                        </div>
+                        <div class="book-info-item">
+                            <span class="book-info-label">Location:</span>
+                            <span><%= book.location || 'Unknown' %></span>
+                        </div>
+                        <div class="book-info-item">
+                            <span class="book-info-label">Status:</span>
+                            <span class="book-status <%= book.isBorrowed ? 'status-borrowed' : 'status-available' %>">
+                                <%= book.isBorrowed ? 'Borrowed' : 'Available' %>
+                            </span>
+                        </div>
+
+                        <!-- borrower info -->
+                        <% if (book.isBorrowed && book.borrower) { %>
+                            <div class="borrower-info">
+                                <h5 class="mb-2">Borrowed By:</h5>
+                                <div class="book-info-item">
+                                    <span class="book-info-label">Name:</span>
+                                    <span><%= book.borrower.name || 'N/A' %></span>
+                                </div>
+                                <div class="book-info-item">
+                                    <span class="book-info-label">Type:</span>
+                                    <span><%= book.borrower.type || 'N/A' %></span>
+                                </div>
+                                <div class="book-info-item">
+                                    <span class="book-info-label">ID:</span>
+                                    <span><%= book.borrower.id || 'N/A' %></span>
+                                </div>
+                                <div class="book-info-item">
+                                    <span class="book-info-label">Borrow Date:</span>
+                                    <span><%= new Date(book.borrowDate).toLocaleDateString() %></span>
+                                </div>
+                                <div class="book-info-item">
+                                    <span class="book-info-label">Due Date:</span>
+                                    <span><%= new Date(book.dueDate).toLocaleDateString() %></span>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- book description -->
+            <div class="mt-5">
+                <h4>Description</h4>
+                <div class="mt-2 bg-white p-4 rounded">
+                    <p><%= book.description || 'No description available for this book.' %></p>
+                </div>
+            </div>
+
+            <!-- book history -->
+            <div class="mt-5">
+                <h4>Book History</h4>
+                <div class="mt-2 bg-white p-4 rounded">
+                    <div class="book-info-item">
+                        <span class="book-info-label">Added on:</span>
+                        <span><%= new Date(book.createdAt).toLocaleDateString() %></span>
+                    </div>
+                    <div class="book-info-item">
+                        <span class="book-info-label">Last updated:</span>
+                        <span><%= new Date(book.updatedAt).toLocaleDateString() %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-yvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        <%= title %>
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Online Library</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/books">Books</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Carousel -->
+    <div id="carouselExample" class="carousel slide">
+        <div class="carousel-inner">
+            <% if (highlightedBooks && highlightedBooks.length> 0) { %>
+                <% highlightedBooks.forEach(function(book, index) { %>
+                    <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                        <a href="/book/detail/<%= book._id %>">
+                            <img src="<%= book.coverImage || 'https://picsum.photos/id/' + (1000 + index) + '/1200/400' %>"
+                                class="d-block w-100 h-[400px] object-cover" alt="<%= book.title %>">
+                        </a>
+                    </div>
+                    <% }); %>
+                        <% } else { %>
+                            <div class="carousel-item active">
+                                <img src="https://picsum.photos/id/1015/1200/400"
+                                    class="d-block w-100 h-[400px] object-cover" alt="Featured Book">
+                            </div>
+                            <% } %>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <!-- Category Tabs -->
+    <ul class="nav nav-tabs" id="bookTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="new-tab" data-bs-toggle="tab" data-bs-target="#new-tab-pane"
+                type="button" role="tab" aria-controls="new-tab-pane" aria-selected="true">New</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="trending-tab" data-bs-toggle="tab" data-bs-target="#trending-tab-pane"
+                type="button" role="tab" aria-controls="trending-tab-pane" aria-selected="false">Trending</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="hot-tab" data-bs-toggle="tab" data-bs-target="#hot-tab-pane" type="button"
+                role="tab" aria-controls="hot-tab-pane" aria-selected="false">Hot</button>
+        </li>
+    </ul>
+
+
+    <!-- Tab panes -->
+    <div class="tab-content" id="bookTabsContent">
+        <!-- New books -->
+        <div class="tab-pane fade show active" id="new-tab-pane" role="tabpanel" aria-labelledby="new-tab" tabindex="0">
+            <div class="list-group">
+                <% if (latestBooks && latestBooks.length> 0) { %>
+                    <% latestBooks.forEach(function(book, index) { %>
+                        <a href="/book/detail/<%= book._id %>"
+                            class="list-group-item list-group-item-action flex-column align-items-start py-3">
+                            <div class="row w-100">
+                                <div class="col-md-2 col-sm-3">
+                                    <img src="<%= book.coverImage || 'https://picsum.photos/id/' + (1010 + index) + '/150/200' %>"
+                                        class="w-100 h-auto rounded" alt="<%= book.title %>">
+                                </div>
+                                <div class="col-md-10 col-sm-9">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">
+                                            <%= book.title %>
+                                        </h5>
+                                        <small class="text-muted">
+                                            <%= new Date(book.createdAt).toLocaleDateString() %>
+                                        </small>
+                                    </div>
+                                    <p class="mb-1 text-muted">
+                                        <%= book.author || 'Unknown' %>
+                                    </p>
+                                    <p class="mb-1 truncate">
+                                        <%= book.description || 'No description available' %>
+                                    </p>
+                                    <small class="text-muted">Categories: <%= book.category ? book.category
+                                            : ' Uncategorized' %></small>
+                                </div>
+                            </div>
+                        </a>
+                        <% }); %>
+                            <% } else { %>
+                                <div class="text-center py-4">
+                                    <p>No new books available</p>
+                                </div>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Trending books -->
+        <div class="tab-pane fade" id="trending-tab-pane" role="tabpanel" aria-labelledby="trending-tab" tabindex="0">
+            <div class="list-group">
+                <% if (trendingBooks && trendingBooks.length> 0) { %>
+                    <% trendingBooks.forEach(function(book, index) { %>
+                        <a href="/book/detail/<%= book._id %>"
+                            class="list-group-item list-group-item-action flex-column align-items-start py-3">
+                            <div class="row w-100">
+                                <div class="col-md-2 col-sm-3">
+                                    <img src="<%= book.coverImage || 'https://picsum.photos/id/' + (1020 + index) + '/150/200' %>"
+                                        class="w-100 h-auto rounded" alt="<%= book.title %>">
+                                </div>
+                                <div class="col-md-10 col-sm-9">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">
+                                            <%= book.title %>
+                                        </h5>
+                                        <small class="text-muted">
+                                            <%= new Date(book.updatedAt).toLocaleDateString() %>
+                                        </small>
+                                    </div>
+                                    <p class="mb-1 text-muted">
+                                        <%= book.author || 'Unknown' %>
+                                    </p>
+                                    <p class="mb-1 truncate">
+                                        <%= book.description || 'No description available' %>
+                                    </p>
+                                    <small class="text-muted">Categories: <%= book.category ? book.category
+                                            : ' Uncategorized' %></small>
+                                </div>
+                            </div>
+                        </a>
+                        <% }); %>
+                            <% } else { %>
+                                <div class="text-center py-4">
+                                    <p>No trending books available</p>
+                                </div>
+                                <% } %>
+            </div>
+        </div>
+
+        <!-- Hot books -->
+        <div class="tab-pane fade" id="hot-tab-pane" role="tabpanel" aria-labelledby="hot-tab" tabindex="0">
+            <div class="list-group">
+                <% if (hotBooks && hotBooks.length> 0) { %>
+                    <% hotBooks.forEach(function(book, index) { %>
+                        <a href="/book/detail/<%= book._id %>"
+                            class="list-group-item list-group-item-action flex-column align-items-start py-3">
+                            <div class="row w-100">
+                                <div class="col-md-2 col-sm-3">
+                                    <img src="<%= book.coverImage || 'https://picsum.photos/id/' + (1030 + index) + '/150/200' %>"
+                                        class="w-100 h-auto rounded" alt="<%= book.title %>">
+                                </div>
+                                <div class="col-md-10 col-sm-9">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">
+                                            <%= book.title %>
+                                        </h5>
+                                        <small class="text-muted">Rating: <%= book.rating || 'N/A' %></small>
+                                    </div>
+                                    <p class="mb-1 text-muted">
+                                        <%= book.author || 'Unknown' %>
+                                    </p>
+                                    <p class="mb-1 truncate">
+                                        <%= book.description || 'No description available' %>
+                                    </p>
+                                    <small class="text-muted">Categories: <%= book.category ? book.category
+                                            : ' Uncategorized' %></small>
+                                </div>
+                            </div>
+                        </a>
+                        <% }); %>
+                            <% } else { %>
+                                <div class="text-center py-4">
+                                    <p>No hot books available</p>
+                                </div>
+                                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    </script>
+</body>
+
+</html>
